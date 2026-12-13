@@ -1,0 +1,4 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/editar" android:title="Editar" />
+    <item android:id="@+id/borrar" android:title="Borrar" />
+</menu>
