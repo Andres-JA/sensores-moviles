@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:fitsSystemWindows="true" android:padding="24dp">
+
+    <TextView android:id="@+id/valorSacudida" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textSize="16sp" />
+    <SeekBar android:id="@+id/barraSacudida" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:max="16" android:layout_marginBottom="32dp" />
+
+    <TextView android:id="@+id/valorInclinacion" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textSize="16sp" />
+    <SeekBar android:id="@+id/barraInclinacion" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:max="5" android:layout_marginBottom="32dp" />
+
+    <Button android:id="@+id/restablecer" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="Restablecer valores" />
+</LinearLayout>

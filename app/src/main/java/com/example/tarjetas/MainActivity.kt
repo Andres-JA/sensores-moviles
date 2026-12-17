@@ -40,11 +40,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.agregar -> abrir(EditarActivity::class.java, 0L)
+            R.id.ajustes -> startActivity(Intent(this, AjustesActivity::class.java))
+            R.id.juego -> startActivity(Intent(this, LaberintoActivity::class.java))
             R.id.ayuda -> AlertDialog.Builder(this).setTitle("Gestos")
-                .setMessage("Inclina a la derecha: siguiente\nInclina a la izquierda: anterior\nSacude: ver la respuesta")
+                .setMessage(
+                    "Inclina a la derecha: siguiente\nInclina a la izquierda: anterior\n" +
+                            "Sacude: ver la respuesta\nPasa la mano sobre el sensor: siguiente\n" +
+                            "Mano 1,5 s sobre el sensor: pausa"
+                )
                 .setPositiveButton("Entendido", null).show()
-            else -> return super.onOptionsItemSelected(item)
         }
         return true
     }
