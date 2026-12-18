@@ -59,6 +59,10 @@ class LaberintoView @JvmOverloads constructor(
         fun alGanar(nivel: Int, milisegundos: Long): Long
         /** Mejor tiempo guardado (ms) o 0 si no hay. */
         fun mejorTiempo(nivel: Int): Long
+        /** Se invoca al cargar o cambiar de nivel para actualizar la música de fondo. */
+        fun alCambiarNivel(nivel: Nivel)
+        /** Se invoca cuando el juego entra o sale de pausa. */
+        fun alCambiarPausa(pausado: Boolean)
     }
 
     private enum class Estado { LISTO, JUGANDO, CAYENDO, CAIDO, GANADO, PAUSA }
@@ -80,11 +84,16 @@ class LaberintoView @JvmOverloads constructor(
         set(valor) {
             field = valor
             mejorMs = valor?.mejorTiempo(indiceNivel) ?: 0L
+            valor?.alCambiarNivel(nivel)
         }
 
-    /** Lecturas del acelerómetro ya suavizadas (m/s²), eje X e Y del teléfono. */
+    /** Lecturas del acelerómetro ya suavizadas (m/s²), ejes X, Y y Z del teléfono. */
     var gravedadX = 0f
     var gravedadY = 0f
+    var gravedadZ = 9.81f
+
+    /** Multiplicador de sensibilidad configurado en Ajustes (1.0f por defecto). */
+    var sensibilidadLaberinto = 1.0f
 
     var insetSuperior = 0
         set(valor) { field = valor; reconstruir() }
@@ -102,6 +111,7 @@ class LaberintoView @JvmOverloads constructor(
         if (estado == Estado.JUGANDO) {
             estadoAntes = Estado.JUGANDO
             estado = Estado.PAUSA
+            escucha?.alCambiarPausa(true)
         }
     }
 
@@ -109,8 +119,10 @@ class LaberintoView @JvmOverloads constructor(
         if (estado == Estado.JUGANDO) {
             estadoAntes = Estado.JUGANDO
             estado = Estado.PAUSA
+            escucha?.alCambiarPausa(true)
         } else if (estado == Estado.PAUSA) {
             estado = estadoAntes
+            escucha?.alCambiarPausa(false)
         }
     }
 
@@ -122,11 +134,11 @@ class LaberintoView @JvmOverloads constructor(
         const val RADIO_CAIDA = 0.28f
         const val RADIO_ATRACCION = 0.62f
         const val FUERZA_ATRACCION = 9f
-        const val SENSIBILIDAD = 1.3f       // celdas/s² por cada m/s² de inclinación
-        const val FRICCION = 1.8f
+        const val SENSIBILIDAD = 1.55f      // celdas/s² por cada m/s² de inclinación
+        const val FRICCION = 1.85f
         const val VEL_MAX = 6.5f
         const val REBOTE = 0.35f
-        const val ZONA_MUERTA = 0.35f       // m/s²
+        const val ZONA_MUERTA = 0.18f       // m/s²
         const val RASTRO = 14
         val NEGRITA: Typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         val NORMAL: Typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
@@ -158,8 +170,8 @@ class LaberintoView @JvmOverloads constructor(
     private var by = 0f
     private var vx = 0f
     private var vy = 0f
-    private var offX = 0f
-    private var offY = 0f
+    private var offRoll = 0f
+    private var offPitch = 0f
     private var escalaBola = 1f
     private var anguloRodar = 0f
 
@@ -257,6 +269,7 @@ class LaberintoView @JvmOverloads constructor(
         }
         reiniciarNivel(Estado.LISTO)
         reconstruir()
+        escucha?.alCambiarNivel(nivel)
     }
 
     private fun reiniciarNivel(nuevoEstado: Estado) {
@@ -492,16 +505,44 @@ class LaberintoView @JvmOverloads constructor(
 
     // ---------- Física ----------
 
+    private fun rollActual(): Float =
+        atan2(-gravedadX, hypot(gravedadY, gravedadZ).coerceAtLeast(0.01f))
+
+    private fun pitchActual(): Float =
+        atan2(gravedadY, gravedadZ)
+
+    private fun envolverAngulo(a: Float): Float {
+        var ang = a
+        val dosPi = (2.0 * PI).toFloat()
+        while (ang > PI) ang -= dosPi
+        while (ang < -PI) ang += dosPi
+        return ang
+    }
+
+    /**
+     * Convierte la orientación 3D (X, Y, Z) respecto a la postura calibrada en aceleración (m/s²),
+     * evitando que el eje Y se sature o invierta cuando el teléfono se sostiene inclinado/vertical.
+     */
+    private fun inclinacionCalibrada(): Pair<Float, Float> {
+        val dRoll = envolverAngulo(rollActual() - offRoll)
+        val dPitch = envolverAngulo(pitchActual() - offPitch)
+        val maxAng = (PI / 2.0).toFloat()
+        val ax = 9.81f * sin(dRoll.coerceIn(-maxAng, maxAng))
+        val ay = 9.81f * sin(dPitch.coerceIn(-maxAng, maxAng))
+        return ax to ay
+    }
+
     private fun fisica(dt: Float) {
         val pasos = max(1, ceil(dt / (1f / 120f)).toInt())
         val paso = dt / pasos
+        val (axRaw, ayRaw) = inclinacionCalibrada()
+        val tx = zonaMuerta(axRaw)
+        val ty = zonaMuerta(ayRaw)
+        val sens = SENSIBILIDAD * sensibilidadLaberinto
+
         for (n in 0 until pasos) {
-            val tx = zonaMuerta(gravedadX - offX)
-            val ty = zonaMuerta(gravedadY - offY)
-            // Inclinar a la derecha => x < 0 => la bolita va a la derecha.
-            // Inclinar el borde superior hacia abajo => y < 0 => la bolita sube.
-            vx += -tx * SENSIBILIDAD * paso
-            vy += ty * SENSIBILIDAD * paso
+            vx += tx * sens * paso
+            vy += ty * sens * paso
 
             for (h in huecos) {
                 val dx = h.x - bx
@@ -727,8 +768,9 @@ class LaberintoView @JvmOverloads constructor(
         relleno.shader = null
 
         val d = dens
-        val tiltX = (gravedadX - offX).coerceIn(-6f, 6f)
-        val tiltY = (gravedadY - offY).coerceIn(-6f, 6f)
+        val (axRaw, ayRaw) = inclinacionCalibrada()
+        val tiltX = (-axRaw).coerceIn(-6f, 6f)
+        val tiltY = ayRaw.coerceIn(-6f, 6f)
         for (b in burbujas) {
             val px = b.x * width + sin(tiempoAnim * b.vel + b.fase) * 10f * d + tiltX * b.prof * 3f * d
             val py = b.y * height + cos(tiempoAnim * b.vel * 0.8f + b.fase) * 10f * d - tiltY * b.prof * 3f * d
@@ -1030,14 +1072,17 @@ class LaberintoView @JvmOverloads constructor(
     private fun manejarToque() {
         when (estado) {
             Estado.LISTO -> {
-                offX = gravedadX
-                offY = gravedadY
+                offRoll = rollActual()
+                offPitch = pitchActual()
                 estado = Estado.JUGANDO
             }
             Estado.CAIDO -> reiniciarNivel(Estado.JUGANDO)
             Estado.GANADO ->
                 if (indiceNivel + 1 < Niveles.lista.size) cargarNivel(indiceNivel + 1) else cargarNivel(0)
-            Estado.PAUSA -> estado = estadoAntes
+            Estado.PAUSA -> {
+                estado = estadoAntes
+                escucha?.alCambiarPausa(false)
+            }
             else -> Unit
         }
     }

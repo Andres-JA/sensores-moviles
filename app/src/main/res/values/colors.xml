@@ -2,4 +2,21 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Papel cálido, tinta oscura y un solo acento terracota -->
+    <color name="papel">#FFF7F2E8</color>
+    <color name="superficie">#FFFFFCF6</color>
+    <color name="tinta">#FF1F2A37</color>
+    <color name="tinta_suave">#FF5F6B76</color>
+    <color name="linea">#FFDDD3C1</color>
+    <color name="acento">#FFB84A25</color>
+    <color name="on_acento">#FFFFFFFF</color>
+    <color name="acento_suave">#FFF6E1D6</color>
+    <color name="mostaza_suave">#FFF5E6B8</color>
+    <color name="verde_suave">#FFD8E8DF</color>
+
+    <color name="acierto">#FF2E7D55</color>
+    <color name="acierto_fondo">#FFDCEFE3</color>
+    <color name="error">#FFB3382C</color>
+    <color name="error_fondo">#FFF8DAD5</color>
 </resources>

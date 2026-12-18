@@ -1,5 +1,7 @@
 package com.example.tarjetas
 
+import androidx.annotation.RawRes
+
 /** Paleta de colores de un nivel. */
 class Tema(
     val fondoArriba: Int,
@@ -22,7 +24,8 @@ class Nivel(
     val nombre: String,
     val mapa: List<String>,
     val tiempoPar: Int,
-    val tema: Tema
+    val tema: Tema,
+    @param:RawRes val musicaRes: Int
 )
 
 object Niveles {
@@ -69,7 +72,7 @@ object Niveles {
                 "#.......#",
                 "#......G#",
                 "#########"
-            ), 20, aurora
+            ), 20, aurora, R.raw.bgm_laberinto_1
         ),
         Nivel(
             "Trampas ocultas", listOf(
@@ -88,7 +91,7 @@ object Niveles {
                 "#.###H###",
                 "#......G#",
                 "#########"
-            ), 30, atardecer
+            ), 30, atardecer, R.raw.bgm_laberinto_2
         ),
         Nivel(
             "Zona neón", listOf(
@@ -109,7 +112,7 @@ object Niveles {
                 "#.......#",
                 "#......G#",
                 "#########"
-            ), 40, neon
+            ), 40, neon, R.raw.bgm_laberinto_3
         )
     )
 }

@@ -1,8 +1,14 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
     <style name="Base.Theme.Tarjetas" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/acento</item>
+        <item name="colorOnPrimary">@color/on_acento</item>
+        <item name="colorSurface">@color/superficie</item>
+        <item name="colorOnSurface">@color/tinta</item>
+        <item name="android:colorBackground">@color/papel</item>
+        <item name="android:windowBackground">@color/papel</item>
+        <item name="android:textColorPrimary">@color/tinta</item>
+        <item name="android:textColorSecondary">@color/tinta_suave</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <style name="Theme.Tarjetas" parent="Base.Theme.Tarjetas" />

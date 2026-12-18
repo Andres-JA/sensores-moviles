@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="papel">#FF14181F</color>
+    <color name="superficie">#FF1D232C</color>
+    <color name="tinta">#FFEDE8DD</color>
+    <color name="tinta_suave">#FF9AA4AE</color>
+    <color name="linea">#FF333B46</color>
+    <color name="acento">#FFE3764F</color>
+    <color name="on_acento">#FF14181F</color>
+    <color name="acento_suave">#FF3A2A24</color>
+    <color name="mostaza_suave">#FF3B3522</color>
+    <color name="verde_suave">#FF22342C</color>
+
+    <color name="acierto">#FF5CC48D</color>
+    <color name="acierto_fondo">#FF1F3A2D</color>
+    <color name="error">#FFEF7B6E</color>
+    <color name="error_fondo">#FF40231F</color>
+</resources>

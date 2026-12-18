@@ -1,5 +1,0 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:fitsSystemWindows="true" android:padding="16dp">
-    <EditText android:id="@+id/nombre" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Nombre del mazo" android:inputType="textCapSentences" />
-    <EditText android:id="@+id/tarjetas" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Una tarjeta por línea: pregunta = respuesta" android:minLines="6" android:gravity="top" android:inputType="textMultiLine|textCapSentences" />
-    <Button android:id="@+id/guardar" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Guardar" />
-</LinearLayout>

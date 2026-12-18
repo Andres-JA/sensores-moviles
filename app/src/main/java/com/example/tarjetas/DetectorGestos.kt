@@ -18,7 +18,7 @@ class DetectorGestos(private val alGesto: (Gesto) -> Unit) {
     /** Componente de gravedad en X (m/s²) necesaria para contar una inclinación. */
     var umbralInclinacion = 5f
 
-    private val alfa = 0.8f
+    private val alfa = 0.78f
     private val gravedad = FloatArray(3)
     private var inicializado = false
     private var listo = false            // el celular volvió a estar derecho
@@ -63,10 +63,10 @@ class DetectorGestos(private val alGesto: (Gesto) -> Unit) {
                 listo = true
                 inicioInclinado = 0L
             }
-            listo && abs(inclinacion) > umbralInclinacion && movimiento < 3f -> {
+            listo && abs(inclinacion) > umbralInclinacion && movimiento < 3.5f -> {
                 if (inicioInclinado == 0L) {
                     inicioInclinado = ahora
-                } else if (ahora - inicioInclinado > 200) {
+                } else if (ahora - inicioInclinado > 140) {
                     alGesto(if (inclinacion < 0) Gesto.SIGUIENTE else Gesto.ANTERIOR)
                     listo = false
                     inicioInclinado = 0L

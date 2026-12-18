@@ -25,13 +25,16 @@ class LaberintoActivity : AppCompatActivity(), SensorEventListener, LaberintoVie
     private var acelerometro: Sensor? = null
     private var proximidad: Sensor? = null
 
-    // Acelerómetro suavizado (filtro paso bajo ligero)
+    // Acelerómetro suavizado (filtro paso bajo dependiente del tiempo)
     private var gx = 0f
     private var gy = 0f
+    private var gz = 9.81f
     private var primeraLectura = true
+    private var ultimoTimestamp = 0L
 
     private var cerca = false
     private var tapadoDesde = 0L
+    private var nivelActual: Nivel = Niveles.lista[0]
 
     private val prefs: SharedPreferences by lazy { getSharedPreferences("laberinto", MODE_PRIVATE) }
 
@@ -73,17 +76,27 @@ class LaberintoActivity : AppCompatActivity(), SensorEventListener, LaberintoVie
     override fun onResume() {
         super.onResume()
         if (!::vista.isInitialized) return
+        val ajustes = getSharedPreferences(AjustesActivity.PREFS, MODE_PRIVATE)
+        val porc = ajustes.getInt(
+            AjustesActivity.SENSIBILIDAD_LABERINTO,
+            AjustesActivity.DEF_SENSIBILIDAD_LABERINTO
+        )
+        vista.sensibilidadLaberinto = porc / 100f
+
         primeraLectura = true
+        ultimoTimestamp = 0L
         cerca = false
         acelerometro?.let { sensores.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
         proximidad?.let { sensores.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
         vista.reanudar()
+        BgmManager.reproducir(this, nivelActual.musicaRes)
     }
 
     override fun onPause() {
         super.onPause()
         if (::sensores.isInitialized) sensores.unregisterListener(this)
         if (::vista.isInitialized) vista.detener()
+        if (isFinishing) BgmManager.detener() else BgmManager.pausar()
     }
 
     // ---------- Sensores ----------
@@ -93,14 +106,22 @@ class LaberintoActivity : AppCompatActivity(), SensorEventListener, LaberintoVie
             Sensor.TYPE_ACCELEROMETER -> {
                 val x = event.values[0]
                 val y = event.values[1]
+                val z = event.values[2]
                 if (primeraLectura) {
-                    gx = x; gy = y; primeraLectura = false
+                    gx = x; gy = y; gz = z
+                    primeraLectura = false
                 } else {
-                    gx = 0.6f * gx + 0.4f * x
-                    gy = 0.6f * gy + 0.4f * y
+                    val dt = ((event.timestamp - ultimoTimestamp) / 1e9f).coerceIn(0.001f, 0.1f)
+                    val tau = 0.045f
+                    val alfa = dt / (tau + dt)
+                    gx += alfa * (x - gx)
+                    gy += alfa * (y - gy)
+                    gz += alfa * (z - gz)
                 }
+                ultimoTimestamp = event.timestamp
                 vista.gravedadX = gx
                 vista.gravedadY = gy
+                vista.gravedadZ = gz
             }
             Sensor.TYPE_PROXIMITY -> {
                 val ahora = SystemClock.elapsedRealtime()
@@ -146,4 +167,13 @@ class LaberintoActivity : AppCompatActivity(), SensorEventListener, LaberintoVie
     }
 
     override fun mejorTiempo(nivel: Int): Long = prefs.getLong("mejor_$nivel", 0L)
+
+    override fun alCambiarNivel(nivel: Nivel) {
+        nivelActual = nivel
+        BgmManager.reproducir(this, nivel.musicaRes)
+    }
+
+    override fun alCambiarPausa(pausado: Boolean) {
+        if (pausado) BgmManager.pausar() else BgmManager.reanudar()
+    }
 }

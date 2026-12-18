@@ -12,9 +12,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".EditarActivity" />
-        <activity android:name=".EstudioActivity" android:screenOrientation="portrait" />
+        <activity android:name=".TarjetasActivity" android:screenOrientation="portrait" />
+        <activity android:name=".TriviaActivity" android:screenOrientation="portrait" />
+        <activity android:name=".LaberintoActivity" android:screenOrientation="portrait" />
         <activity android:name=".AjustesActivity" android:label="Ajustes de sensores" />
-        <activity android:name=".LaberintoActivity" android:screenOrientation="portrait" android:label="Laberinto" />
     </application>
 </manifest>

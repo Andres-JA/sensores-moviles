@@ -1,6 +1,0 @@
-<menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
-    <item android:id="@+id/agregar" android:title="Agregar mazo" android:icon="@drawable/ic_agregar" app:showAsAction="always" />
-    <item android:id="@+id/ayuda" android:title="Ayuda de gestos" android:icon="@drawable/ic_ayuda" app:showAsAction="always" />
-    <item android:id="@+id/ajustes" android:title="Ajustes de sensores" app:showAsAction="never" />
-    <item android:id="@+id/juego" android:title="Juego: Laberinto" app:showAsAction="never" />
-</menu>
